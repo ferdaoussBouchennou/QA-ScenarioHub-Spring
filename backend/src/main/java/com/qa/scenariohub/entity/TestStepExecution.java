@@ -27,9 +27,6 @@ public class TestStepExecution {
     @Column(name = "test_execution_id", nullable = false)
     private Long testExecutionId;
 
-    @Column(name = "test_step_id")
-    private Long testStepId;
-
     @Column(name = "step_number", nullable = false)
     private Integer stepNumber;
 
@@ -43,8 +40,14 @@ public class TestStepExecution {
     @Column(columnDefinition = "TEXT")
     private String notes;
 
-    @Column(name = "executed_at")
-    private LocalDateTime executedAt;
+    @Column(name = "execution_time")
+    private Integer executionTime;
+
+    @Column(columnDefinition = "TEXT")
+    private String issues;
+
+    @Column(columnDefinition = "json")
+    private String attachments;
 
     @CreatedDate
     @Column(name = "created_at", updatable = false)
@@ -58,8 +61,4 @@ public class TestStepExecution {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "test_execution_id", insertable = false, updatable = false)
     private TestExecution testExecution;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "test_step_id", insertable = false, updatable = false)
-    private TestStep testStep;
 }

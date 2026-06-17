@@ -77,21 +77,23 @@ public record TesterExecutionResultResponse(
     }
 
     public record TesterExecutionStepResponse(
-            Long testStepId,
             Integer stepNumber,
             ExecutionStatus status,
             String actualResult,
             String notes,
-            LocalDateTime executedAt
+            Integer executionTime,
+            String issues,
+            String attachments
     ) {
         public static TesterExecutionStepResponse from(TestStepExecution stepExecution) {
             return new TesterExecutionStepResponse(
-                    stepExecution.getTestStepId(),
                     stepExecution.getStepNumber(),
                     stepExecution.getStatus(),
                     stepExecution.getActualResult(),
                     stepExecution.getNotes(),
-                    stepExecution.getExecutedAt()
+                    stepExecution.getExecutionTime(),
+                    stepExecution.getIssues(),
+                    stepExecution.getAttachments()
             );
         }
     }

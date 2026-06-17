@@ -99,12 +99,13 @@ public class TestExecutionService {
             for (TestStepExecutionRequest stepReq : request.getStepExecutions()) {
                 TestStepExecution stepExec = TestStepExecution.builder()
                         .testExecutionId(savedExecution.getId())
-                        .testStepId(stepReq.getTestStepId())
                         .stepNumber(stepReq.getStepNumber())
                         .status(stepReq.getStatus())
                         .actualResult(stepReq.getActualResult())
                         .notes(stepReq.getNotes())
-                        .executedAt(LocalDateTime.now())
+                        .executionTime(stepReq.getExecutionTime())
+                        .issues(stepReq.getIssues())
+                        .attachments(stepReq.getAttachments())
                         .build();
                 stepExecutions.add(stepExec);
             }
@@ -138,12 +139,13 @@ public class TestExecutionService {
             for (TestStepExecutionRequest stepReq : request.getStepExecutions()) {
                 TestStepExecution stepExec = TestStepExecution.builder()
                         .testExecutionId(execution.getId())
-                        .testStepId(stepReq.getTestStepId())
                         .stepNumber(stepReq.getStepNumber())
                         .status(stepReq.getStatus())
                         .actualResult(stepReq.getActualResult())
                         .notes(stepReq.getNotes())
-                        .executedAt(LocalDateTime.now())
+                        .executionTime(stepReq.getExecutionTime())
+                        .issues(stepReq.getIssues())
+                        .attachments(stepReq.getAttachments())
                         .build();
                 stepExecutions.add(stepExec);
             }

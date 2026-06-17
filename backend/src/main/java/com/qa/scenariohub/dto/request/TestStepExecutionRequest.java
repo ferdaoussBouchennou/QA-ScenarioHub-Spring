@@ -18,4 +18,10 @@ public class TestStepExecutionRequest {
     private String actualResult;
 
     private String notes;
+
+    private Integer executionTime;
+
+    private String issues;
+
+    private String attachments;
 }

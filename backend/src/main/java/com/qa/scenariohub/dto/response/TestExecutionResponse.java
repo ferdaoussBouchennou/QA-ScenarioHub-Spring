@@ -37,24 +37,26 @@ public class TestExecutionResponse {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class TestStepExecutionResponse {
-        private Long testStepId;
         private Integer stepNumber;
         private ExecutionStatus status;
         private String actualResult;
         private String notes;
-        private LocalDateTime executedAt;
+        private Integer executionTime;
+        private String issues;
+        private String attachments;
     }
 
     public static TestExecutionResponse from(TestExecution execution, String testCaseTitle, String campaignName) {
         List<TestStepExecutionResponse> stepResponses = execution.getStepExecutions() != null
                 ? execution.getStepExecutions().stream()
                 .map(step -> TestStepExecutionResponse.builder()
-                        .testStepId(step.getTestStepId())
                         .stepNumber(step.getStepNumber())
                         .status(step.getStatus())
                         .actualResult(step.getActualResult())
                         .notes(step.getNotes())
-                        .executedAt(step.getExecutedAt())
+                        .executionTime(step.getExecutionTime())
+                        .issues(step.getIssues())
+                        .attachments(step.getAttachments())
                         .build())
                 .collect(Collectors.toList())
                 : List.of();
