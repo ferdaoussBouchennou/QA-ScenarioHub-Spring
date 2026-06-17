@@ -266,32 +266,6 @@ export function AdminUserCreatePage() {
                   </div>
                 </div>
 
-                {/* Section : Informations supplémentaires */}
-                <div className="mb-8">
-                  <div className="flex items-center border-b border-gray-200 pb-3 mb-4">
-                    <h3 className="text-lg font-semibold text-gray-900 flex items-center m-0">
-                      <i className="fas fa-info-circle mr-2 text-blue-600" />
-                      Informations supplémentaires
-                    </h3>
-                  </div>
-                  <div>
-                    <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">
-                      Notes administratives
-                    </label>
-                    <textarea
-                      id="notes"
-                      className={inputClass}
-                      rows={3}
-                      placeholder="Notes administratives..."
-                      maxLength={500}
-                      value={form.notes}
-                      onChange={(e) => setForm({ ...form, notes: e.target.value })}
-                    />
-                    <p className="mt-1 text-xs text-gray-500">
-                      {form.notes.length}/500 caractères - Optionnel
-                    </p>
-                  </div>
-                </div>
 
                 {/* Boutons d'action */}
                 <div className="pt-4 border-t border-gray-200 flex justify-end gap-3">

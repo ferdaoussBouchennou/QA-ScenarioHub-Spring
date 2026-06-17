@@ -226,8 +226,8 @@ export const adminApi = {
       >('/api/admin/dashboard/realtime'),
     ),
   users: {
-    list: (search?: string) =>
-      unwrap(apiClient.get<ApiResponse<User[]>>('/api/admin/users', { params: { search: search || undefined } })),
+    list: (params?: { search?: string; role?: string; active?: boolean }) =>
+      unwrap(apiClient.get<ApiResponse<User[]>>('/api/admin/users', { params: params || {} })),
     get: (id: number) => unwrap(apiClient.get<ApiResponse<User>>(`/api/admin/users/${id}`)),
     stats: () =>
       unwrap(

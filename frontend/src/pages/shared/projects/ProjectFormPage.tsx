@@ -37,9 +37,21 @@ export function ProjectFormPage() {
   useEffect(() => {
     // Load managers and testers
     if (isAdmin) {
-      adminApi.users.list({ role: 'MANAGER' }).then(setManagers).catch(console.error)
+      adminApi.users.list({ role: 'MANAGER' })
+        .then(users => {
+          // Frontend filter as safeguard
+          const filtered = users.filter(u => u.role === 'MANAGER')
+          setManagers(filtered)
+        })
+        .catch(console.error)
     }
-    adminApi.users.list({ role: 'TESTEUR_JUNIOR' }).then(setTesters).catch(console.error)
+    adminApi.users.list({ role: 'TESTEUR_JUNIOR' })
+      .then(users => {
+        // Frontend filter as safeguard
+        const filtered = users.filter(u => u.role === 'TESTEUR_JUNIOR')
+        setTesters(filtered)
+      })
+      .catch(console.error)
 
     if (id) {
       Promise.all([
@@ -54,14 +66,12 @@ export function ProjectFormPage() {
           startDate: p.startDate ? new Date(p.startDate).toISOString().split('T')[0] : '',
           endDate: p.endDate ? new Date(p.endDate).toISOString().split('T')[0] : '',
           createdBy: p.createdBy ? p.createdBy.toString() : '',
-        })
-        setSelectedTesters(p.testers?.map(t => t.id) || [])
+        });
+        setSelectedTesters(p.testers?.map(t => t.id) || []);
         if (mods && mods.length > 0) {
-          setModules(mods.map(m => ({ id: m.id, name: m.name })))
+          setModules(mods.map(m => ({ id: m.id, name: m.name})));
         }
-      })
-      .catch(e => setError(getErrorMessage(e)))
-      .finally(() => setInitialLoading(false))
+      }).catch(e => setError(getErrorMessage(e))).finally(() => setInitialLoading(false));
     }
   }, [id, isAdmin])
 

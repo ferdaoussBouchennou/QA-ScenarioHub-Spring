@@ -157,13 +157,6 @@ export function AdminUserShowPage() {
                 </div>
                 <div className="bg-gray-50 p-4 rounded-lg">
                   <label className="block text-xs font-medium text-gray-500 mb-1">
-                    <i className="fas fa-hashtag mr-1" />
-                    ID Utilisateur
-                  </label>
-                  <p className="text-sm font-medium text-gray-900 m-0">#{user.id}</p>
-                </div>
-                <div className="bg-gray-50 p-4 rounded-lg">
-                  <label className="block text-xs font-medium text-gray-500 mb-1">
                     <i className="fas fa-envelope mr-1" />
                     Email de contact
                   </label>
@@ -200,11 +193,10 @@ export function AdminUserShowPage() {
                   <button
                     type="button"
                     onClick={toggleStatus}
-                    className={`w-full flex items-center justify-center px-4 py-2 border rounded-md shadow-sm text-sm font-medium border-0 cursor-pointer transition-colors ${
-                      user.isActive
+                    className={`w-full flex items-center justify-center px-4 py-2 border rounded-md shadow-sm text-sm font-medium border-0 cursor-pointer transition-colors ${user.isActive
                         ? 'border-red-300 text-red-700 bg-red-50 hover:bg-red-100'
                         : 'border-green-300 text-green-700 bg-green-50 hover:bg-green-100'
-                    }`}
+                      }`}
                   >
                     <i className={`fas ${user.isActive ? 'fa-user-slash' : 'fa-user-check'} mr-2`} />
                     {user.isActive ? 'Désactiver le compte' : 'Activer le compte'}
