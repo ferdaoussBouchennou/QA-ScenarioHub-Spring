@@ -3,6 +3,7 @@ package com.qa.scenariohub.controller;
 import com.qa.scenariohub.dto.request.BugRequest;
 import com.qa.scenariohub.dto.request.TestExecutionRequest;
 import com.qa.scenariohub.dto.response.ApiResponse;
+import com.qa.scenariohub.dto.response.TestExecutionResponse;
 import com.qa.scenariohub.entity.Bug;
 import com.qa.scenariohub.entity.TestExecution;
 import com.qa.scenariohub.entity.User;
@@ -39,17 +40,24 @@ public class TestExecutionController {
     private final BugService bugService;
     private final TestExecutionRepository testExecutionRepository;
 
+    private TestExecutionResponse toResponse(TestExecution execution) {
+        String testCaseTitle = execution.getTestCase() != null ? execution.getTestCase().getTitle() : "N/A";
+        String campaignName = execution.getCampaign() != null ? execution.getCampaign().getName() : "N/A";
+        return TestExecutionResponse.from(execution, testCaseTitle, campaignName);
+    }
+
     @GetMapping
-    public ResponseEntity<ApiResponse<List<TestExecution>>> listExecutions(
+    public ResponseEntity<ApiResponse<List<TestExecutionResponse>>> listExecutions(
             @AuthenticationPrincipal UserPrincipal principal) {
         User user = userService.findById(principal.getId());
         List<TestExecution> executions;
         if (user.getRole() == Role.TESTEUR_JUNIOR) {
             executions = testExecutionService.findByExecutedBy(user.getId());
         } else {
-            executions = testExecutionRepository.findAll();
+            executions = testExecutionRepository.findAllWithRelations();
         }
-        return ResponseEntity.ok(new ApiResponse<>(true, "Exécutions récupérées !", executions));
+        List<TestExecutionResponse> responses = executions.stream().map(this::toResponse).toList();
+        return ResponseEntity.ok(new ApiResponse<>(true, "Exécutions récupérées !", responses));
     }
 
     @GetMapping("/export")
@@ -72,7 +80,7 @@ public class TestExecutionController {
     }
 
     @GetMapping("/campaign/{campaignId}")
-    public ResponseEntity<ApiResponse<List<TestExecution>>> getExecutionsByCampaign(
+    public ResponseEntity<ApiResponse<List<TestExecutionResponse>>> getExecutionsByCampaign(
             @PathVariable Long campaignId,
             @AuthenticationPrincipal UserPrincipal principal) {
         User user = userService.findById(principal.getId());
@@ -82,11 +90,12 @@ public class TestExecutionController {
                     .filter(execution -> user.getId().equals(execution.getExecutedBy()))
                     .toList();
         }
-        return ResponseEntity.ok(new ApiResponse<>(true, "Exécutions de la campagne récupérées !", executions));
+        List<TestExecutionResponse> responses = executions.stream().map(this::toResponse).toList();
+        return ResponseEntity.ok(new ApiResponse<>(true, "Exécutions de la campagne récupérées !", responses));
     }
 
     @GetMapping("/test-case/{testCaseId}")
-    public ResponseEntity<ApiResponse<List<TestExecution>>> getExecutionsByTestCase(
+    public ResponseEntity<ApiResponse<List<TestExecutionResponse>>> getExecutionsByTestCase(
             @PathVariable Long testCaseId,
             @AuthenticationPrincipal UserPrincipal principal) {
         User user = userService.findById(principal.getId());
@@ -96,11 +105,12 @@ public class TestExecutionController {
                     .filter(execution -> user.getId().equals(execution.getExecutedBy()))
                     .toList();
         }
-        return ResponseEntity.ok(new ApiResponse<>(true, "Exécutions du cas de test récupérées !", executions));
+        List<TestExecutionResponse> responses = executions.stream().map(this::toResponse).toList();
+        return ResponseEntity.ok(new ApiResponse<>(true, "Exécutions du cas de test récupérées !", responses));
     }
 
     @GetMapping("/project/{projectId}")
-    public ResponseEntity<ApiResponse<List<TestExecution>>> getExecutionsByProject(
+    public ResponseEntity<ApiResponse<List<TestExecutionResponse>>> getExecutionsByProject(
             @PathVariable Long projectId,
             @AuthenticationPrincipal UserPrincipal principal) {
         User user = userService.findById(principal.getId());
@@ -110,7 +120,8 @@ public class TestExecutionController {
                     .filter(execution -> user.getId().equals(execution.getExecutedBy()))
                     .toList();
         }
-        return ResponseEntity.ok(new ApiResponse<>(true, "Exécutions du projet récupérées !", executions));
+        List<TestExecutionResponse> responses = executions.stream().map(this::toResponse).toList();
+        return ResponseEntity.ok(new ApiResponse<>(true, "Exécutions du projet récupérées !", responses));
     }
 
     @GetMapping("/statistics")
@@ -129,7 +140,7 @@ public class TestExecutionController {
         } else if (user.getRole() == Role.TESTEUR_JUNIOR) {
             executions = testExecutionService.findByExecutedBy(user.getId());
         } else {
-            executions = testExecutionRepository.findAll();
+            executions = testExecutionRepository.findAllWithRelations();
         }
         if (user.getRole() == Role.TESTEUR_JUNIOR) {
             executions = executions.stream()
@@ -154,25 +165,26 @@ public class TestExecutionController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<TestExecution>> getExecutionById(
+    public ResponseEntity<ApiResponse<TestExecutionResponse>> getExecutionById(
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal principal) {
         User user = userService.findById(principal.getId());
         TestExecution execution = testExecutionService.findAccessibleExecution(id, user.getId(), user.getRole());
-        return ResponseEntity.ok(new ApiResponse<>(true, "Exécution trouvée !", execution));
+        return ResponseEntity.ok(new ApiResponse<>(true, "Exécution trouvée !", toResponse(execution)));
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<TestExecution>> createExecution(
+    public ResponseEntity<ApiResponse<TestExecutionResponse>> createExecution(
             @Valid @RequestBody TestExecutionRequest request,
             @AuthenticationPrincipal UserPrincipal principal) {
         User executor = userService.findById(principal.getId());
         TestExecution execution = testExecutionService.createExecution(request, executor);
-        return ResponseEntity.ok(new ApiResponse<>(true, "Exécution de test enregistrée avec succès !", execution));
+        TestExecution fresh = testExecutionRepository.findByIdWithRelations(execution.getId()).orElse(execution);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Exécution de test enregistrée avec succès !", toResponse(fresh)));
     }
 
     @PostMapping("/{id}/re-execute")
-    public ResponseEntity<ApiResponse<TestExecution>> reExecute(
+    public ResponseEntity<ApiResponse<TestExecutionResponse>> reExecute(
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal principal) {
         User executor = userService.findById(principal.getId());
@@ -185,18 +197,20 @@ public class TestExecutionController {
         request.setStepExecutions(null);
         
         TestExecution newExecution = testExecutionService.createExecution(request, executor);
-        return ResponseEntity.ok(new ApiResponse<>(true, "Nouvelle exécution créée !", newExecution));
+        TestExecution fresh = testExecutionRepository.findByIdWithRelations(newExecution.getId()).orElse(newExecution);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Nouvelle exécution créée !", toResponse(fresh)));
     }
 
     @PostMapping("/{id}/toggle-favorite")
-    public ResponseEntity<ApiResponse<TestExecution>> toggleFavorite(
+    public ResponseEntity<ApiResponse<TestExecutionResponse>> toggleFavorite(
             @PathVariable Long id,
             @AuthenticationPrincipal UserPrincipal principal) {
         User user = userService.findById(principal.getId());
         TestExecution execution = testExecutionService.findAccessibleExecution(id, user.getId(), user.getRole());
         execution.setIsFavorite(execution.getIsFavorite() == null || !execution.getIsFavorite());
         TestExecution updated = testExecutionRepository.save(execution);
-        return ResponseEntity.ok(new ApiResponse<>(true, "Favori mis à jour !", updated));
+        TestExecution fresh = testExecutionRepository.findByIdWithRelations(updated.getId()).orElse(updated);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Favori mis à jour !", toResponse(fresh)));
     }
 
     @PostMapping("/{id}/create-bug")
@@ -264,14 +278,15 @@ public class TestExecutionController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<TestExecution>> updateExecution(
+    public ResponseEntity<ApiResponse<TestExecutionResponse>> updateExecution(
             @PathVariable Long id,
             @Valid @RequestBody TestExecutionRequest request,
             @AuthenticationPrincipal UserPrincipal principal) {
         User user = userService.findById(principal.getId());
         testExecutionService.findAccessibleExecution(id, user.getId(), user.getRole());
         TestExecution execution = testExecutionService.updateExecution(id, request);
-        return ResponseEntity.ok(new ApiResponse<>(true, "Exécution de test mise à jour !", execution));
+        TestExecution fresh = testExecutionRepository.findByIdWithRelations(execution.getId()).orElse(execution);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Exécution de test mise à jour !", toResponse(fresh)));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")

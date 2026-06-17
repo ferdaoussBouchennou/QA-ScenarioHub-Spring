@@ -24,13 +24,13 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     @Query("SELECT p FROM Project p WHERE p.createdBy = :userId OR :userId IN (SELECT t.id FROM p.testers t)")
     List<Project> findAccessibleByUser(@Param("userId") Long userId);
 
-    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.testers")
+    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.creator LEFT JOIN FETCH p.testers LEFT JOIN FETCH p.testScenarios")
     List<Project> findAllWithTesters();
 
-    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.testers WHERE p.id = :id")
+    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.creator LEFT JOIN FETCH p.testers LEFT JOIN FETCH p.testScenarios WHERE p.id = :id")
     java.util.Optional<Project> findByIdWithTesters(@Param("id") Long id);
 
-    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.testers WHERE p.createdBy = :userId OR :userId IN (SELECT t.id FROM p.testers t)")
+    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.creator LEFT JOIN FETCH p.testers LEFT JOIN FETCH p.testScenarios WHERE p.createdBy = :userId OR :userId IN (SELECT t.id FROM p.testers t)")
     List<Project> findAccessibleByUserWithTesters(@Param("userId") Long userId);
 
     @Query("SELECT COUNT(p) FROM Project p WHERE p.createdBy = :userId")

@@ -32,7 +32,7 @@ public class TestCampaignService {
 
     @Transactional(readOnly = true)
     public TestCampaign findById(Long id) {
-        return testCampaignRepository.findById(id)
+        return testCampaignRepository.findByIdWithRelations(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Campagne de test", "id", id));
     }
 
@@ -44,7 +44,7 @@ public class TestCampaignService {
     @Transactional(readOnly = true)
     public List<TestCampaign> findAccessibleCampaigns(User user) {
         if (user.isAdmin()) {
-            return testCampaignRepository.findAll();
+            return testCampaignRepository.findAllWithRelations();
         }
         if (user.isManager()) {
             return testCampaignRepository.findByCreatedBy(user.getId());

@@ -22,13 +22,13 @@ public class TestScenarioService {
 
     @Transactional(readOnly = true)
     public TestScenario findById(Long id) {
-        return testScenarioRepository.findById(id)
+        return testScenarioRepository.findByIdWithRelations(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Scénario de test", "id", id));
     }
 
     @Transactional(readOnly = true)
     public List<TestScenario> findAll() {
-        return testScenarioRepository.findAll();
+        return testScenarioRepository.findAllWithRelations();
     }
 
     @Transactional(readOnly = true)

@@ -24,6 +24,8 @@ public class ProjectResponse {
     private String name;
     private String description;
     private Long createdBy;
+    private String creatorName;
+    private String creatorEmail;
     private ProjectStatus status;
     private String version;
     private LocalDate startDate;
@@ -31,6 +33,7 @@ public class ProjectResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private List<TesterSummary> testers;
+    private Integer scenariosCount;
 
     @Data
     @Builder
@@ -48,6 +51,8 @@ public class ProjectResponse {
                 .name(project.getName())
                 .description(project.getDescription())
                 .createdBy(project.getCreatedBy())
+                .creatorName(project.getCreator() != null ? project.getCreator().getName() : null)
+                .creatorEmail(project.getCreator() != null ? project.getCreator().getEmail() : null)
                 .status(project.getStatus())
                 .version(project.getVersion())
                 .startDate(project.getStartDate())
@@ -55,6 +60,7 @@ public class ProjectResponse {
                 .createdAt(project.getCreatedAt())
                 .updatedAt(project.getUpdatedAt())
                 .testers(summarizeTesters(project.getTesters()))
+                .scenariosCount(project.getTestScenarios() != null ? project.getTestScenarios().size() : 0)
                 .build();
     }
 

@@ -9,15 +9,25 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface TestExecutionRepository extends JpaRepository<TestExecution, Long> {
 
-    List<TestExecution> findByCampaignId(Long campaignId);
+    @Query("SELECT DISTINCT te FROM TestExecution te LEFT JOIN FETCH te.testCase LEFT JOIN FETCH te.campaign LEFT JOIN FETCH te.stepExecutions")
+    List<TestExecution> findAllWithRelations();
 
-    List<TestExecution> findByExecutedBy(Long userId);
+    @Query("SELECT DISTINCT te FROM TestExecution te LEFT JOIN FETCH te.testCase LEFT JOIN FETCH te.campaign LEFT JOIN FETCH te.stepExecutions WHERE te.id = :id")
+    Optional<TestExecution> findByIdWithRelations(@Param("id") Long id);
 
-    List<TestExecution> findByTestCaseId(Long testCaseId);
+    @Query("SELECT DISTINCT te FROM TestExecution te LEFT JOIN FETCH te.testCase LEFT JOIN FETCH te.campaign LEFT JOIN FETCH te.stepExecutions WHERE te.campaignId = :campaignId")
+    List<TestExecution> findByCampaignId(@Param("campaignId") Long campaignId);
+
+    @Query("SELECT DISTINCT te FROM TestExecution te LEFT JOIN FETCH te.testCase LEFT JOIN FETCH te.campaign LEFT JOIN FETCH te.stepExecutions WHERE te.executedBy = :userId")
+    List<TestExecution> findByExecutedBy(@Param("userId") Long userId);
+
+    @Query("SELECT DISTINCT te FROM TestExecution te LEFT JOIN FETCH te.testCase LEFT JOIN FETCH te.campaign LEFT JOIN FETCH te.stepExecutions WHERE te.testCaseId = :testCaseId")
+    List<TestExecution> findByTestCaseId(@Param("testCaseId") Long testCaseId);
 
     List<TestExecution> findByCampaignIdAndStatus(Long campaignId, ExecutionStatus status);
 
@@ -37,7 +47,7 @@ public interface TestExecutionRepository extends JpaRepository<TestExecution, Lo
     @Query("SELECT te FROM TestExecution te WHERE te.campaignId = :campaignId AND te.executedAt >= :dateFrom ORDER BY te.executedAt ASC")
     List<TestExecution> findByCampaignIdAndExecutedAtAfter(@Param("campaignId") Long campaignId, @Param("dateFrom") LocalDateTime dateFrom);
 
-    @Query("SELECT te FROM TestExecution te WHERE te.testCase.scenario.projectId = :projectId")
+    @Query("SELECT DISTINCT te FROM TestExecution te LEFT JOIN FETCH te.testCase LEFT JOIN FETCH te.campaign LEFT JOIN FETCH te.stepExecutions WHERE te.testCase.scenario.projectId = :projectId")
     List<TestExecution> findByProjectId(@Param("projectId") Long projectId);
 
     @Query("SELECT te FROM TestExecution te WHERE te.campaignId = :campaignId AND te.testCaseId = :testCaseId AND te.executedBy = :userId")

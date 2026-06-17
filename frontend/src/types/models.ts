@@ -54,12 +54,15 @@ export interface TestScenario {
   projectId: number
   projectName?: string
   moduleId?: number
+  moduleName?: string
   createdBy?: number
   validationStatus: ValidationStatus
   validatedBy?: number
   validatedAt?: string
   rejectionReason?: string
   createdAt?: string
+  updatedAt?: string
+  testCasesCount?: number
 }
 
 export interface TestStep {
@@ -88,7 +91,9 @@ export interface TestCampaign {
   name: string
   description?: string
   projectId: number
+  projectName?: string
   createdBy?: number
+  creatorName?: string
   status: CampaignStatus
   startDate?: string
   endDate?: string
@@ -118,7 +123,9 @@ export interface TestStepExecution {
 export interface TestExecution {
   id: number
   testCaseId: number
+  testCaseTitle?: string
   campaignId?: number
+  campaignName?: string
   testerId?: number         // alias for executedBy
   executedBy: number
   executedAt?: string

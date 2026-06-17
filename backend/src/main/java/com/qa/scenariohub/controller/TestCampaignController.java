@@ -2,9 +2,11 @@ package com.qa.scenariohub.controller;
 
 import com.qa.scenariohub.dto.request.TestCampaignRequest;
 import com.qa.scenariohub.dto.response.ApiResponse;
+import com.qa.scenariohub.dto.response.TestCampaignResponse;
 import com.qa.scenariohub.entity.CampaignTestCaseAssignment;
 import com.qa.scenariohub.entity.TestCampaign;
 import com.qa.scenariohub.entity.User;
+import com.qa.scenariohub.repository.TestCampaignRepository;
 import com.qa.scenariohub.security.UserPrincipal;
 import com.qa.scenariohub.service.TestCampaignService;
 import com.qa.scenariohub.service.UserService;
@@ -21,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/test-campaigns")
@@ -29,43 +32,73 @@ public class TestCampaignController {
 
     private final TestCampaignService testCampaignService;
     private final UserService userService;
+    private final TestCampaignRepository testCampaignRepository;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<TestCampaign>>> getAccessibleCampaigns(@AuthenticationPrincipal UserPrincipal principal) {
+    public ResponseEntity<ApiResponse<List<TestCampaignResponse>>> getAccessibleCampaigns(@AuthenticationPrincipal UserPrincipal principal) {
         User user = userService.findById(principal.getId());
         List<TestCampaign> campaigns = testCampaignService.findAccessibleCampaigns(user);
-        return ResponseEntity.ok(new ApiResponse<>(true, "Campagnes récupérées !", campaigns));
+        List<TestCampaignResponse> responses = campaigns.stream()
+                .map(c -> TestCampaignResponse.from(
+                        c,
+                        c.getProject() != null ? c.getProject().getName() : "Projet #" + c.getProjectId(),
+                        c.getCreator() != null ? c.getCreator().getName() : "Utilisateur #" + c.getCreatedBy()
+                ))
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(new ApiResponse<>(true, "Campagnes récupérées !", responses));
     }
 
     @GetMapping("/project/{projectId}")
-    public ResponseEntity<ApiResponse<List<TestCampaign>>> getCampaignsByProject(@PathVariable Long projectId) {
+    public ResponseEntity<ApiResponse<List<TestCampaignResponse>>> getCampaignsByProject(@PathVariable Long projectId) {
         List<TestCampaign> campaigns = testCampaignService.findByProjectId(projectId);
-        return ResponseEntity.ok(new ApiResponse<>(true, "Campagnes du projet récupérées !", campaigns));
+        List<TestCampaignResponse> responses = campaigns.stream()
+                .map(c -> TestCampaignResponse.from(
+                        c,
+                        c.getProject() != null ? c.getProject().getName() : "Projet #" + c.getProjectId(),
+                        c.getCreator() != null ? c.getCreator().getName() : "Utilisateur #" + c.getCreatedBy()
+                ))
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(new ApiResponse<>(true, "Campagnes du projet récupérées !", responses));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<TestCampaign>> getCampaignById(@PathVariable Long id) {
-        TestCampaign campaign = testCampaignService.findById(id);
-        return ResponseEntity.ok(new ApiResponse<>(true, "Campagne trouvée !", campaign));
+    public ResponseEntity<ApiResponse<TestCampaignResponse>> getCampaignById(@PathVariable Long id) {
+        TestCampaign campaign = testCampaignRepository.findByIdWithRelations(id)
+                .orElseGet(() -> testCampaignService.findById(id));
+        return ResponseEntity.ok(new ApiResponse<>(true, "Campagne trouvée !", TestCampaignResponse.from(
+                campaign,
+                campaign.getProject() != null ? campaign.getProject().getName() : "Projet #" + campaign.getProjectId(),
+                campaign.getCreator() != null ? campaign.getCreator().getName() : "Utilisateur #" + campaign.getCreatedBy()
+        )));
     }
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public ResponseEntity<ApiResponse<TestCampaign>> createCampaign(
+    public ResponseEntity<ApiResponse<TestCampaignResponse>> createCampaign(
             @Valid @RequestBody TestCampaignRequest request,
             @AuthenticationPrincipal UserPrincipal principal) {
         User creator = userService.findById(principal.getId());
         TestCampaign campaign = testCampaignService.createCampaign(request, creator);
-        return ResponseEntity.ok(new ApiResponse<>(true, "Campagne de test créée avec succès !", campaign));
+        TestCampaign freshCampaign = testCampaignRepository.findByIdWithRelations(campaign.getId()).orElse(campaign);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Campagne de test créée avec succès !", TestCampaignResponse.from(
+                freshCampaign,
+                freshCampaign.getProject() != null ? freshCampaign.getProject().getName() : "Projet #" + freshCampaign.getProjectId(),
+                freshCampaign.getCreator() != null ? freshCampaign.getCreator().getName() : "Utilisateur #" + freshCampaign.getCreatedBy()
+        )));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public ResponseEntity<ApiResponse<TestCampaign>> updateCampaign(
+    public ResponseEntity<ApiResponse<TestCampaignResponse>> updateCampaign(
             @PathVariable Long id,
             @Valid @RequestBody TestCampaignRequest request) {
         TestCampaign campaign = testCampaignService.updateCampaign(id, request);
-        return ResponseEntity.ok(new ApiResponse<>(true, "Campagne mise à jour avec succès !", campaign));
+        TestCampaign freshCampaign = testCampaignRepository.findByIdWithRelations(campaign.getId()).orElse(campaign);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Campagne mise à jour !", TestCampaignResponse.from(
+                freshCampaign,
+                freshCampaign.getProject() != null ? freshCampaign.getProject().getName() : "Projet #" + freshCampaign.getProjectId(),
+                freshCampaign.getCreator() != null ? freshCampaign.getCreator().getName() : "Utilisateur #" + freshCampaign.getCreatedBy()
+        )));
     }
 
     @DeleteMapping("/{id}")
@@ -76,21 +109,36 @@ public class TestCampaignController {
     }
 
     @PostMapping("/{id}/start")
-    public ResponseEntity<ApiResponse<TestCampaign>> startCampaign(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<TestCampaignResponse>> startCampaign(@PathVariable Long id) {
         TestCampaign campaign = testCampaignService.startCampaign(id);
-        return ResponseEntity.ok(new ApiResponse<>(true, "Campagne démarrée avec succès !", campaign));
+        TestCampaign freshCampaign = testCampaignRepository.findByIdWithRelations(campaign.getId()).orElse(campaign);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Campagne démarrée avec succès !", TestCampaignResponse.from(
+                freshCampaign,
+                freshCampaign.getProject() != null ? freshCampaign.getProject().getName() : "Projet #" + freshCampaign.getProjectId(),
+                freshCampaign.getCreator() != null ? freshCampaign.getCreator().getName() : "Utilisateur #" + freshCampaign.getCreatedBy()
+        )));
     }
 
     @PostMapping("/{id}/complete")
-    public ResponseEntity<ApiResponse<TestCampaign>> completeCampaign(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<TestCampaignResponse>> completeCampaign(@PathVariable Long id) {
         TestCampaign campaign = testCampaignService.completeCampaign(id);
-        return ResponseEntity.ok(new ApiResponse<>(true, "Campagne complétée avec succès !", campaign));
+        TestCampaign freshCampaign = testCampaignRepository.findByIdWithRelations(campaign.getId()).orElse(campaign);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Campagne complétée avec succès !", TestCampaignResponse.from(
+                freshCampaign,
+                freshCampaign.getProject() != null ? freshCampaign.getProject().getName() : "Projet #" + freshCampaign.getProjectId(),
+                freshCampaign.getCreator() != null ? freshCampaign.getCreator().getName() : "Utilisateur #" + freshCampaign.getCreatedBy()
+        )));
     }
 
     @PostMapping("/{id}/cancel")
-    public ResponseEntity<ApiResponse<TestCampaign>> cancelCampaign(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<TestCampaignResponse>> cancelCampaign(@PathVariable Long id) {
         TestCampaign campaign = testCampaignService.cancelCampaign(id);
-        return ResponseEntity.ok(new ApiResponse<>(true, "Campagne annulée !", campaign));
+        TestCampaign freshCampaign = testCampaignRepository.findByIdWithRelations(campaign.getId()).orElse(campaign);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Campagne annulée !", TestCampaignResponse.from(
+                freshCampaign,
+                freshCampaign.getProject() != null ? freshCampaign.getProject().getName() : "Projet #" + freshCampaign.getProjectId(),
+                freshCampaign.getCreator() != null ? freshCampaign.getCreator().getName() : "Utilisateur #" + freshCampaign.getCreatedBy()
+        )));
     }
 
     @PostMapping("/{id}/assign")
