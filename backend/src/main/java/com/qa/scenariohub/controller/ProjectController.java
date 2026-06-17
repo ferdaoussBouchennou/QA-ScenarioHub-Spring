@@ -69,7 +69,7 @@ public class ProjectController {
             throw new AccessDeniedException("Vous n'êtes pas autorisé à modifier ce projet.");
         }
 
-        Project updatedProject = projectService.updateProject(id, request);
+        Project updatedProject = projectService.updateProject(id, request, user);
         return ResponseEntity.ok(new ApiResponse<>(true, "Projet mis à jour !", ProjectResponse.from(updatedProject)));
     }
 
@@ -102,7 +102,7 @@ public class ProjectController {
             throw new AccessDeniedException("Vous n'êtes pas autorisé à gérer les membres de ce projet.");
         }
 
-        Project updatedProject = projectService.addTester(id, testerId);
+        Project updatedProject = projectService.addTester(id, testerId, user);
         return ResponseEntity.ok(new ApiResponse<>(true, "Testeur ajouté au projet !", ProjectResponse.from(updatedProject)));
     }
 

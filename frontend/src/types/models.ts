@@ -23,6 +23,12 @@ export interface User {
   updatedAt?: string
 }
 
+export interface TesterSummary {
+  id: number
+  name: string
+  email: string
+}
+
 export interface Project {
   id: number
   name: string
@@ -36,7 +42,8 @@ export interface Project {
   endDate?: string
   createdAt?: string
   updatedAt?: string
-  testers?: User[]
+  testers?: TesterSummary[]
+  manager?: TesterSummary
   scenariosCount?: number
 }
 
@@ -56,8 +63,12 @@ export interface TestScenario {
   moduleId?: number
   moduleName?: string
   createdBy?: number
+  creatorName?: string
+  creatorEmail?: string
   validationStatus: ValidationStatus
   validatedBy?: number
+  validatorName?: string
+  validatorEmail?: string
   validatedAt?: string
   rejectionReason?: string
   createdAt?: string
@@ -113,11 +124,13 @@ export interface CampaignAssignment {
 }
 
 export interface TestStepExecution {
-  testStepId?: number
   stepNumber: number
   status: ExecutionStatus
   actualResult?: string
   notes?: string
+  executionTime?: number
+  issues?: string
+  attachments?: string
 }
 
 export interface TestExecution {
@@ -139,12 +152,13 @@ export interface TestExecution {
 }
 
 export interface TesterExecutionResultStep {
-  testStepId?: number
   stepNumber?: number
   status: ExecutionStatus
   actualResult?: string
   notes?: string
-  executedAt?: string
+  executionTime?: number
+  issues?: string
+  attachments?: string
 }
 
 export interface TesterExecutionResult {

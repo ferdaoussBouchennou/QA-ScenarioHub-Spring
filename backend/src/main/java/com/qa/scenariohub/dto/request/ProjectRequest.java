@@ -26,4 +26,6 @@ public class ProjectRequest {
     private LocalDate endDate;
 
     private Set<Long> testerIds;
+    
+    private Long managerId; // For admin to assign a manager
 }

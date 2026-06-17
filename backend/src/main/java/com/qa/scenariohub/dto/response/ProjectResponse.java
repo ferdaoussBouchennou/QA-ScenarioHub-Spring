@@ -1,6 +1,7 @@
 package com.qa.scenariohub.dto.response;
 
 import com.qa.scenariohub.entity.Project;
+import com.qa.scenariohub.entity.ProjectUser;
 import com.qa.scenariohub.entity.User;
 import com.qa.scenariohub.enums.ProjectStatus;
 import lombok.AllArgsConstructor;
@@ -33,6 +34,7 @@ public class ProjectResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private List<TesterSummary> testers;
+    private TesterSummary manager;
     private Integer scenariosCount;
 
     @Data
@@ -46,6 +48,40 @@ public class ProjectResponse {
     }
 
     public static ProjectResponse from(Project project) {
+        TesterSummary manager = null;
+        List<TesterSummary> testers = List.of();
+        if (project.getProjectUsers() != null && !project.getProjectUsers().isEmpty()) {
+            // Find manager
+            manager = project.getProjectUsers().stream()
+                    .filter(pu -> "manager".equals(pu.getRole()))
+                    .findFirst()
+                    .map(pu -> TesterSummary.builder()
+                            .id(pu.getUser().getId())
+                            .name(pu.getUser().getName())
+                            .email(pu.getUser().getEmail())
+                            .build())
+                    .orElse(null);
+
+            // Find testers
+            testers = project.getProjectUsers().stream()
+                    .filter(pu -> "testeur_junior".equals(pu.getRole()))
+                    .map(pu -> TesterSummary.builder()
+                            .id(pu.getUser().getId())
+                            .name(pu.getUser().getName())
+                            .email(pu.getUser().getEmail())
+                            .build())
+                    .collect(Collectors.toList());
+        }
+        
+        // If no manager found in projectUsers, use created_by (Laravel style)
+        if (manager == null && project.getCreator() != null) {
+            manager = TesterSummary.builder()
+                    .id(project.getCreator().getId())
+                    .name(project.getCreator().getName())
+                    .email(project.getCreator().getEmail())
+                    .build();
+        }
+        
         return ProjectResponse.builder()
                 .id(project.getId())
                 .name(project.getName())
@@ -59,21 +95,9 @@ public class ProjectResponse {
                 .endDate(project.getEndDate())
                 .createdAt(project.getCreatedAt())
                 .updatedAt(project.getUpdatedAt())
-                .testers(summarizeTesters(project.getTesters()))
+                .testers(testers)
+                .manager(manager)
                 .scenariosCount(project.getTestScenarios() != null ? project.getTestScenarios().size() : 0)
                 .build();
-    }
-
-    private static List<TesterSummary> summarizeTesters(Set<User> testers) {
-        if (testers == null || testers.isEmpty()) {
-            return List.of();
-        }
-        return testers.stream()
-                .map(t -> TesterSummary.builder()
-                        .id(t.getId())
-                        .name(t.getName())
-                        .email(t.getEmail())
-                        .build())
-                .collect(Collectors.toList());
     }
 }

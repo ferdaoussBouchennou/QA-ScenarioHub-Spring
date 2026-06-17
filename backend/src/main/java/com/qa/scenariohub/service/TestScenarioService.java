@@ -53,7 +53,9 @@ public class TestScenarioService {
                 .projectId(request.getProjectId())
                 .moduleId(request.getModuleId())
                 .createdBy(creator.getId())
-                .validationStatus(ValidationStatus.PENDING)
+                .validationStatus(creator.isAdmin() ? ValidationStatus.VALIDATED : ValidationStatus.PENDING)
+                .validatedBy(creator.isAdmin() ? creator.getId() : null)
+                .validatedAt(creator.isAdmin() ? LocalDateTime.now() : null)
                 .build();
         return testScenarioRepository.save(scenario);
     }

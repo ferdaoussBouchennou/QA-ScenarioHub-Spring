@@ -18,19 +18,19 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
 
     long countByStatus(ProjectStatus status);
 
-    @Query("SELECT p FROM Project p JOIN p.testers t WHERE t.id = :userId")
+    @Query("SELECT p FROM Project p JOIN p.projectUsers pu WHERE pu.userId = :userId")
     List<Project> findByTesterId(@Param("userId") Long userId);
 
-    @Query("SELECT p FROM Project p WHERE p.createdBy = :userId OR :userId IN (SELECT t.id FROM p.testers t)")
+    @Query("SELECT p FROM Project p WHERE p.createdBy = :userId OR :userId IN (SELECT pu.userId FROM p.projectUsers pu)")
     List<Project> findAccessibleByUser(@Param("userId") Long userId);
 
-    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.creator LEFT JOIN FETCH p.testers LEFT JOIN FETCH p.testScenarios")
+    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.creator LEFT JOIN FETCH p.projectUsers pu LEFT JOIN FETCH pu.user LEFT JOIN FETCH p.testScenarios")
     List<Project> findAllWithTesters();
 
-    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.creator LEFT JOIN FETCH p.testers LEFT JOIN FETCH p.testScenarios WHERE p.id = :id")
+    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.creator LEFT JOIN FETCH p.projectUsers pu LEFT JOIN FETCH pu.user LEFT JOIN FETCH p.testScenarios WHERE p.id = :id")
     java.util.Optional<Project> findByIdWithTesters(@Param("id") Long id);
 
-    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.creator LEFT JOIN FETCH p.testers LEFT JOIN FETCH p.testScenarios WHERE p.createdBy = :userId OR :userId IN (SELECT t.id FROM p.testers t)")
+    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.creator LEFT JOIN FETCH p.projectUsers pu LEFT JOIN FETCH pu.user LEFT JOIN FETCH p.testScenarios WHERE p.createdBy = :userId OR :userId IN (SELECT pu2.userId FROM p.projectUsers pu2)")
     List<Project> findAccessibleByUserWithTesters(@Param("userId") Long userId);
 
     @Query("SELECT COUNT(p) FROM Project p WHERE p.createdBy = :userId")

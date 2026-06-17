@@ -91,7 +91,7 @@ public class TesterAssignmentService {
             throw new IllegalArgumentException("Ce testeur est déjà assigné à ce projet.");
         }
 
-        return projectService.addTester(project.getId(), tester.getId());
+        return projectService.addTester(project.getId(), tester.getId(), manager);
     }
 
     public Project unassignTester(User manager, TesterAssignmentRequest request) {
@@ -117,7 +117,7 @@ public class TesterAssignmentService {
                     errors.add("Le testeur " + tester.getName() + " est déjà assigné.");
                     continue;
                 }
-                projectService.addTester(project.getId(), testerId);
+                projectService.addTester(project.getId(), testerId, manager);
                 assignedCount++;
                 project = projectService.findById(project.getId());
             } catch (Exception e) {

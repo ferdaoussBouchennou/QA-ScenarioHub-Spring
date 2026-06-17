@@ -27,7 +27,7 @@ export function ProjectFormPage() {
     status: 'active',
     startDate: new Date().toISOString().split('T')[0],
     endDate: '',
-    createdBy: '', // For admin to select manager
+    managerId: '', // For admin to select manager
   })
   
   const [selectedTesters, setSelectedTesters] = useState<number[]>([])
@@ -65,7 +65,7 @@ export function ProjectFormPage() {
           status: p.status,
           startDate: p.startDate ? new Date(p.startDate).toISOString().split('T')[0] : '',
           endDate: p.endDate ? new Date(p.endDate).toISOString().split('T')[0] : '',
-          createdBy: p.createdBy ? p.createdBy.toString() : '',
+          managerId: p.manager?.id ? p.manager.id.toString() : p.createdBy ? p.createdBy.toString() : '',
         });
         setSelectedTesters(p.testers?.map(t => t.id) || []);
         if (mods && mods.length > 0) {
@@ -130,9 +130,8 @@ export function ProjectFormPage() {
         testerIds: selectedTesters
       }
       
-      // Note: Backend might not support setting createdBy manually yet
-      if (isAdmin && form.createdBy) {
-        payload.createdBy = Number(form.createdBy)
+      if (isAdmin && form.managerId) {
+        payload.managerId = Number(form.managerId)
       }
 
       let projectId = Number(id)
@@ -312,8 +311,8 @@ export function ProjectFormPage() {
                       </label>
                       <select
                         className={inputClass}
-                        value={form.createdBy}
-                        onChange={e => setForm({ ...form, createdBy: e.target.value })}
+                        value={form.managerId}
+                        onChange={e => setForm({ ...form, managerId: e.target.value })}
                         required={!isEdit}
                       >
                         <option value="">Sélectionner un manager</option>
@@ -321,10 +320,10 @@ export function ProjectFormPage() {
                           <option key={m.id} value={m.id}>{m.name}</option>
                         ))}
                       </select>
-                      {form.createdBy && managers.find(m => m.id.toString() === form.createdBy) && (
+                      {form.managerId && managers.find(m => m.id.toString() === form.managerId) && (
                         <p className="mt-1 text-xs text-gray-500 m-0">
                           <i className="fas fa-envelope mr-1" />
-                          {managers.find(m => m.id.toString() === form.createdBy)?.email}
+                          {managers.find(m => m.id.toString() === form.managerId)?.email}
                         </p>
                       )}
                     </div>

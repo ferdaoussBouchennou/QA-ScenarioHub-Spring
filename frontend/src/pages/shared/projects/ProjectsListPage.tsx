@@ -52,7 +52,7 @@ export function ProjectsListPage() {
         p.name.toLowerCase().includes(q) ||
         (p.description || '').toLowerCase().includes(q)
       const matchStatus = !statusFilter || p.status === statusFilter
-      const matchManager = !managerFilter || p.createdBy === Number(managerFilter)
+      const matchManager = !managerFilter || p.manager?.id === Number(managerFilter)
       return matchSearch && matchStatus && matchManager
     })
   }, [projects, search, statusFilter, managerFilter])
@@ -303,8 +303,8 @@ export function ProjectsListPage() {
                       <td className="px-3 py-2 whitespace-nowrap">
                         <div className="flex items-center">
                           <div>
-                            <div className="text-gray-900">{p.creatorName || '—'}</div>
-                            <small className="text-gray-500 text-xs">{p.creatorEmail || '—'}</small>
+                            <div className="text-gray-900">{p.manager?.name || '—'}</div>
+                            <small className="text-gray-500 text-xs">{p.manager?.email || '—'}</small>
                           </div>
                         </div>
                       </td>

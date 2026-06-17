@@ -169,12 +169,12 @@ export function ProjectDetailPage() {
                     <dd className="text-sm text-gray-900 flex items-center m-0">
                       <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center mr-3">
                         <span className="text-white text-xs font-semibold">
-                          {project.creatorName ? project.creatorName.charAt(0).toUpperCase() : 'M'}
+                          {project.manager?.name ? project.manager.name.charAt(0).toUpperCase() : 'M'}
                         </span>
                       </div>
                       <div>
-                        <p className="font-medium m-0">{project.creatorName || 'Manager Inconnu'}</p>
-                        <p className="text-xs text-gray-500 m-0">{project.creatorEmail || '—'}</p>
+                        <p className="font-medium m-0">{project.manager?.name || 'Manager Inconnu'}</p>
+                        <p className="text-xs text-gray-500 m-0">{project.manager?.email || '—'}</p>
                       </div>
                     </dd>
                   </div>

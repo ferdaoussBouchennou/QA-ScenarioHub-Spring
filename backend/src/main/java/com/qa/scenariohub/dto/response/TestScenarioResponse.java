@@ -22,8 +22,12 @@ public class TestScenarioResponse {
     private Long moduleId;
     private String moduleName;
     private Long createdBy;
+    private String creatorName;
+    private String creatorEmail;
     private ValidationStatus validationStatus;
     private Long validatedBy;
+    private String validatorName;
+    private String validatorEmail;
     private LocalDateTime validatedAt;
     private String rejectionReason;
     private LocalDateTime createdAt;
@@ -40,8 +44,12 @@ public class TestScenarioResponse {
                 .moduleId(scenario.getModuleId())
                 .moduleName(scenario.getModule() != null ? scenario.getModule().getName() : null)
                 .createdBy(scenario.getCreatedBy())
+                .creatorName(scenario.getCreator() != null ? scenario.getCreator().getName() : null)
+                .creatorEmail(scenario.getCreator() != null ? scenario.getCreator().getEmail() : null)
                 .validationStatus(scenario.getValidationStatus())
                 .validatedBy(scenario.getValidatedBy())
+                .validatorName(scenario.getValidator() != null ? scenario.getValidator().getName() : null)
+                .validatorEmail(scenario.getValidator() != null ? scenario.getValidator().getEmail() : null)
                 .validatedAt(scenario.getValidatedAt())
                 .rejectionReason(scenario.getRejectionReason())
                 .createdAt(scenario.getCreatedAt())
