@@ -1,0 +1,38 @@
+package com.qa.scenariohub.repository;
+
+import com.qa.scenariohub.entity.Project;
+import com.qa.scenariohub.enums.ProjectStatus;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface ProjectRepository extends JpaRepository<Project, Long> {
+
+    List<Project> findByCreatedBy(Long userId);
+
+    List<Project> findByStatus(ProjectStatus status);
+
+    long countByStatus(ProjectStatus status);
+
+    @Query("SELECT p FROM Project p JOIN p.testers t WHERE t.id = :userId")
+    List<Project> findByTesterId(@Param("userId") Long userId);
+
+    @Query("SELECT p FROM Project p WHERE p.createdBy = :userId OR :userId IN (SELECT t.id FROM p.testers t)")
+    List<Project> findAccessibleByUser(@Param("userId") Long userId);
+
+    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.testers")
+    List<Project> findAllWithTesters();
+
+    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.testers WHERE p.id = :id")
+    java.util.Optional<Project> findByIdWithTesters(@Param("id") Long id);
+
+    @Query("SELECT DISTINCT p FROM Project p LEFT JOIN FETCH p.testers WHERE p.createdBy = :userId OR :userId IN (SELECT t.id FROM p.testers t)")
+    List<Project> findAccessibleByUserWithTesters(@Param("userId") Long userId);
+
+    @Query("SELECT COUNT(p) FROM Project p WHERE p.createdBy = :userId")
+    long countByCreatedBy(@Param("userId") Long userId);
+}
