@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { adminApi, projectsApi } from '../../../api/services'
 import { LaravelPageShell } from '../../../components/laravel/LaravelPageShell'
 import { LaravelStatCard } from '../../../components/laravel/LaravelStatCard'
@@ -12,7 +12,6 @@ import { getErrorMessage } from '../../../utils/errors'
 
 export function ProjectsListPage() {
   const base = useBasePath()
-  const navigate = useNavigate()
   const { canManageProjects, isAdmin } = usePermissions()
   
   const [projects, setProjects] = useState<Project[]>([])

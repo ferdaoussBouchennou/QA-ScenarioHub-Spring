@@ -20,11 +20,15 @@ public class TestCaseResponse {
     private String description;
     private Long testScenarioId;
     private Long moduleId;
+    private String moduleName;
     private Long createdBy;
+    private String creatorName;
+    private String creatorEmail;
     private String preconditions;
     private String expectedResult;
     private LocalDateTime createdAt;
     private List<TestStepResponse> steps;
+    private Integer stepsCount;
 
     @Data
     @Builder
@@ -57,11 +61,15 @@ public class TestCaseResponse {
                 .description(testCase.getDescription())
                 .testScenarioId(testCase.getTestScenarioId())
                 .moduleId(testCase.getModuleId())
+                .moduleName(testCase.getModule() != null ? testCase.getModule().getName() : null)
                 .createdBy(testCase.getCreatedBy())
+                .creatorName(testCase.getCreator() != null ? testCase.getCreator().getName() : null)
+                .creatorEmail(testCase.getCreator() != null ? testCase.getCreator().getEmail() : null)
                 .preconditions(testCase.getPreconditions())
                 .expectedResult(testCase.getExpectedResult())
                 .createdAt(testCase.getCreatedAt())
                 .steps(steps)
+                .stepsCount(testCase.getSteps() != null ? testCase.getSteps().size() : 0)
                 .build();
     }
 }

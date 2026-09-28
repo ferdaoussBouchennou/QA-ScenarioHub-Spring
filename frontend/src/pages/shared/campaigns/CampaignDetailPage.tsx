@@ -123,7 +123,6 @@ export function CampaignDetailPage() {
   const skipped = statusCounts.SKIPPED ?? 0
   const rate = executions.length ? Math.round((passed / executions.length) * 100) : 0
   const executedCaseIds = new Set(executions.map((e) => e.testCaseId))
-  const notExecuted = testCases.length - executedCaseIds.size
   const completionRate = testCases.length ? Math.round((executedCaseIds.size / testCases.length) * 100) : 0
 
   const scenarioStats = useMemo(() => {
@@ -364,7 +363,7 @@ export function CampaignDetailPage() {
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4 m-0">Répartition des résultats</h3>
             <div className="flex justify-center h-[300px]">
-              <ExecutionStatusDoughnut counts={{ passed, failed, blocked, skipped, not_executed: notExecuted }} />
+              <ExecutionStatusDoughnut counts={{ PASSED: passed, FAILED: failed, BLOCKED: blocked, SKIPPED: skipped }} />
             </div>
           </div>
 
@@ -532,7 +531,7 @@ export function CampaignDetailPage() {
                         else if (status === 'FAILED') badgeClass = 'bg-red-100 text-red-800'
                         else if (status === 'BLOCKED') badgeClass = 'bg-orange-100 text-orange-800'
 
-                        let statusName = status
+                        let statusName: string = status
                         if (status === 'PASSED') statusName = 'Passed'
                         else if (status === 'FAILED') statusName = 'Failed'
                         else if (status === 'BLOCKED') statusName = 'Blocked'

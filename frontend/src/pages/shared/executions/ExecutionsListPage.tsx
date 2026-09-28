@@ -203,7 +203,7 @@ export function ExecutionsListPage() {
     const status = normalizeExecutionStatus(statusStr)
     let badgeClass = 'bg-gray-100 text-gray-800'
     let icon = ''
-    let label = status
+    let label: string = status
     
     if (status === 'PASSED') { badgeClass = 'bg-green-100 text-green-800'; icon = 'fa-check'; label = 'Réussie' }
     else if (status === 'FAILED') { badgeClass = 'bg-red-100 text-red-800'; icon = 'fa-times'; label = 'Échouée' }

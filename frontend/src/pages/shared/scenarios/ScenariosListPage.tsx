@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { projectsApi, scenariosApi } from '../../../api/services'
 import { useFlash } from '../../../context/FlashContext'
 import { LaravelPageShell } from '../../../components/laravel/LaravelPageShell'
@@ -12,7 +12,6 @@ import { getErrorMessage } from '../../../utils/errors'
 
 export function ScenariosListPage() {
   const base = useBasePath()
-  const navigate = useNavigate()
   const { canValidateScenarios, isTesteur, isAdmin } = usePermissions()
   const { flash } = useFlash()
   

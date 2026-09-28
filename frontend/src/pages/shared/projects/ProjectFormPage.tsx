@@ -5,14 +5,14 @@ import { LaravelPageShell } from '../../../components/laravel/LaravelPageShell'
 import { useBasePath } from '../../../hooks/useBasePath'
 import { usePermissions } from '../../../hooks/usePermissions'
 import { getErrorMessage } from '../../../utils/errors'
-import type { User, Module } from '../../../types/models'
+import type { User } from '../../../types/models'
 
 export function ProjectFormPage() {
   const { id } = useParams()
   const isEdit = Boolean(id)
   const base = useBasePath()
   const navigate = useNavigate()
-  const { canManageProjects, isAdmin } = usePermissions()
+  const { isAdmin } = usePermissions()
 
   const [loading, setLoading] = useState(false)
   const [initialLoading, setInitialLoading] = useState(isEdit)

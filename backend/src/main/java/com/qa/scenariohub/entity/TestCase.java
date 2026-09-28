@@ -67,6 +67,11 @@ public class TestCase {
     @JoinColumn(name = "created_by", insertable = false, updatable = false)
     private User creator;
 
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "module_id", insertable = false, updatable = false)
+    private Module module;
+
     @OneToMany(mappedBy = "testCase", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("stepNumber ASC")
     @Builder.Default

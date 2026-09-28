@@ -10,4 +10,10 @@ public class ChatbotRequest {
     private String question;
 
     private String context;
+
+    /**
+     * ID de projet optionnel pour enrichir le contexte du chatbot avec les
+     * détails du projet (scénarios, cas de test, modules, bugs, campagnes).
+     */
+    private Long projectId;
 }

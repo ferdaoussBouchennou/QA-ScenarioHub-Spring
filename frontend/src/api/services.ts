@@ -148,16 +148,26 @@ export const campaignsApi = {
     ),
 }
 
-export async function downloadExecutionsExport(params?: { campaignId?: number; projectId?: number }) {
+export async function downloadExecutionsExport(
+  paramsOrFormat?: { campaignId?: number; projectId?: number; format?: string } | string,
+  campaignId?: number
+) {
+  let params: { campaignId?: number; projectId?: number; format?: string } = {}
+  if (typeof paramsOrFormat === 'string') {
+    params = { format: paramsOrFormat, campaignId }
+  } else if (paramsOrFormat) {
+    params = paramsOrFormat
+  }
   const response = await apiClient.get('/api/test-executions/export', {
-    params: { campaignId: params?.campaignId, projectId: params?.projectId },
+    params: { campaignId: params.campaignId, projectId: params.projectId, format: params.format },
     responseType: 'blob',
   })
-  const blob = new Blob([response.data], { type: 'text/csv;charset=utf-8' })
+  const ext = params.format === 'pdf' ? 'pdf' : params.format === 'excel' ? 'xlsx' : 'csv'
+  const blob = new Blob([response.data], { type: ext === 'pdf' ? 'application/pdf' : 'text/csv;charset=utf-8' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `executions_${new Date().toISOString().slice(0, 10)}.csv`
+  a.download = `executions_${new Date().toISOString().slice(0, 10)}.${ext}`
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -297,8 +307,14 @@ export const testeurApi = {
 }
 
 export const chatbotApi = {
-  ask: (question: string) =>
-    unwrap(apiClient.post<ApiResponse<string>>('/api/chatbot/ask', { question })),
+  ask: (question: string, opts?: { projectId?: number; context?: string }) =>
+    unwrap(
+      apiClient.post<ApiResponse<string>>('/api/chatbot/ask', {
+        question,
+        projectId: opts?.projectId ?? null,
+        context: opts?.context ?? null,
+      }),
+    ),
   suggestions: () => unwrap(apiClient.get<ApiResponse<string[]>>('/api/chatbot/suggestions')),
 }
 

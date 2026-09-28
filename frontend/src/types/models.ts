@@ -45,6 +45,7 @@ export interface Project {
   testers?: TesterSummary[]
   manager?: TesterSummary
   scenariosCount?: number
+  modules?: Module[]
 }
 
 export interface Module {
@@ -90,10 +91,14 @@ export interface TestCase {
   description?: string
   testScenarioId: number
   moduleId?: number
+  moduleName?: string
   createdBy?: number
+  creatorName?: string
+  creatorEmail?: string
   preconditions?: string
   expectedResult?: string
   steps?: TestStep[]
+  stepsCount?: number
   createdAt?: string
 }
 
@@ -125,12 +130,14 @@ export interface CampaignAssignment {
 
 export interface TestStepExecution {
   stepNumber: number
+  testStepId?: number
   status: ExecutionStatus
   actualResult?: string
   notes?: string
   executionTime?: number
   issues?: string
   attachments?: string
+  executedAt?: string
 }
 
 export interface TestExecution {
@@ -153,12 +160,14 @@ export interface TestExecution {
 
 export interface TesterExecutionResultStep {
   stepNumber?: number
+  testStepId?: number
   status: ExecutionStatus
   actualResult?: string
   notes?: string
   executionTime?: number
   issues?: string
   attachments?: string
+  executedAt?: string
 }
 
 export interface TesterExecutionResult {

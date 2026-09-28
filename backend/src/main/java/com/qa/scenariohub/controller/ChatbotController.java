@@ -28,7 +28,9 @@ public class ChatbotController {
             @Valid @RequestBody ChatbotRequest request,
             @AuthenticationPrincipal UserPrincipal principal) {
         User user = userService.findById(principal.getId());
-        Map<String, Object> chatbotResult = geminiAIService.generateResponse(user, request.getQuestion(), request.getContext());
+        // Transmet le projectId optionnel pour enrichir le contexte (Solution 2)
+        Map<String, Object> chatbotResult = geminiAIService.generateResponse(
+                user, request.getQuestion(), request.getContext(), request.getProjectId());
         
         boolean success = (boolean) chatbotResult.getOrDefault("success", false);
         if (success) {

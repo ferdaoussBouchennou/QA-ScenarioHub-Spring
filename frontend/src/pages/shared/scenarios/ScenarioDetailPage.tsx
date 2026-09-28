@@ -9,13 +9,15 @@ import { usePermissions } from '../../../hooks/usePermissions'
 import type { TestCase, TestScenario } from '../../../types/models'
 import { getErrorMessage } from '../../../utils/errors'
 import { useFlash } from '../../../context/FlashContext'
+import { useAuth } from '../../../context/AuthContext'
 
 export function ScenarioDetailPage() {
   const { id } = useParams()
   const base = useBasePath()
   const navigate = useNavigate()
-  const { canValidateScenarios, isAdmin, isManager, isTesteurJunior } = usePermissions()
+  const { isAdmin, isManager, isTesteur } = usePermissions()
   const { flash } = useFlash()
+  const { user } = useAuth()
   
   const [scenario, setScenario] = useState<TestScenario | null>(null)
   const [cases, setCases] = useState<TestCase[]>([])
@@ -24,11 +26,6 @@ export function ScenarioDetailPage() {
   const [rejectModalOpen, setRejectModalOpen] = useState(false)
   const [rejectReason, setRejectReason] = useState('')
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
-  
-  // Calculate stats
-  const casesValidated = cases.filter(c => c.validationStatus === 'VALIDATED').length
-  const casesPending = cases.filter(c => c.validationStatus === 'PENDING').length
-  const casesRejected = cases.filter(c => c.validationStatus === 'REJECTED').length
 
   function reload() {
     return Promise.all([
@@ -115,7 +112,7 @@ export function ScenarioDetailPage() {
               </>
             )}
             
-            {isAdmin && (
+            {(isAdmin || (isManager && scenario.createdBy === user?.id) || (isTesteur && scenario.createdBy === user?.id && scenario.validationStatus === 'PENDING')) && (
               <button
                 type="button"
                 onClick={() => setDeleteModalOpen(true)}
@@ -156,8 +153,20 @@ export function ScenarioDetailPage() {
                 </div>
                 <div className="flex items-center space-x-2">
                   <i className="fas fa-calendar text-gray-400" />
-                  <span><strong>Créé le :</strong> {scenario.createdAt ? new Date(scenario.createdAt).toLocaleDateString('fr-FR') : '—'}</span>
+                  <span><strong>Créé le :</strong> {scenario.createdAt ? new Date(scenario.createdAt).toLocaleString('fr-FR') : '—'}</span>
                 </div>
+                {scenario.validatorName && (
+                  <div className="flex items-center space-x-2">
+                    <i className="fas fa-check-circle text-gray-400" />
+                    <span><strong>Validé par :</strong> {scenario.validatorName}</span>
+                  </div>
+                )}
+                {scenario.validatedAt && (
+                  <div className="flex items-center space-x-2">
+                    <i className="fas fa-clock text-gray-400" />
+                    <span><strong>Date validation :</strong> {new Date(scenario.validatedAt).toLocaleString('fr-FR')}</span>
+                  </div>
+                )}
                 {scenario.moduleName && (
                   <div className="flex items-center space-x-2">
                     <i className="fas fa-cube text-gray-400" />
@@ -188,58 +197,7 @@ export function ScenarioDetailPage() {
           </div>
         </div>
 
-        {/* Statistiques des cas de test */}
-        {cases.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <div className="flex items-center">
-                <div className="p-3 rounded-full bg-blue-100 text-blue-600">
-                  <i className="fas fa-list-alt text-xl" />
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600 m-0">Total cas de test</p>
-                  <p className="text-2xl font-bold text-gray-900 m-0">{cases.length}</p>
-                </div>
-              </div>
-            </div>
 
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <div className="flex items-center">
-                <div className="p-3 rounded-full bg-green-100 text-green-600">
-                  <i className="fas fa-check text-xl" />
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600 m-0">Cas validés</p>
-                  <p className="text-2xl font-bold text-gray-900 m-0">{casesValidated}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <div className="flex items-center">
-                <div className="p-3 rounded-full bg-yellow-100 text-yellow-600">
-                  <i className="fas fa-clock text-xl" />
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600 m-0">En attente</p>
-                  <p className="text-2xl font-bold text-gray-900 m-0">{casesPending}</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              <div className="flex items-center">
-                <div className="p-3 rounded-full bg-red-100 text-red-600">
-                  <i className="fas fa-times text-xl" />
-                </div>
-                <div className="ml-4">
-                  <p className="text-sm font-medium text-gray-600 m-0">Rejetés</p>
-                  <p className="text-2xl font-bold text-gray-900 m-0">{casesRejected}</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Liste des cas de test */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200">
@@ -268,16 +226,6 @@ export function ScenarioDetailPage() {
                               {testCase.title}
                             </Link>
                           </h4>
-                          <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                            testCase.validationStatus === 'VALIDATED' ? 'bg-green-100 text-green-800' :
-                            testCase.validationStatus === 'PENDING' ? 'bg-yellow-100 text-yellow-800' :
-                            testCase.validationStatus === 'REJECTED' ? 'bg-red-100 text-red-800' :
-                            'bg-gray-100 text-gray-800'
-                          }`}>
-                            {testCase.validationStatus === 'VALIDATED' ? 'Validé' :
-                             testCase.validationStatus === 'PENDING' ? 'En attente' :
-                             testCase.validationStatus === 'REJECTED' ? 'Rejeté' : testCase.validationStatus}
-                          </span>
                         </div>
                         
                         {testCase.description && (
@@ -289,6 +237,9 @@ export function ScenarioDetailPage() {
                         <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
                           <span><i className="fas fa-user mr-1" />{testCase.creatorName || '—'}</span>
                           <span><i className="fas fa-calendar mr-1" />{testCase.createdAt ? new Date(testCase.createdAt).toLocaleDateString('fr-FR') : '—'}</span>
+                          {testCase.moduleName && (
+                            <span><i className="fas fa-cube mr-1" />{testCase.moduleName}</span>
+                          )}
                           <span><i className="fas fa-list-ol mr-1" />{testCase.stepsCount || 0} étapes</span>
                         </div>
                       </div>
@@ -301,13 +252,14 @@ export function ScenarioDetailPage() {
                           <i className="fas fa-eye mr-1" /> Voir
                         </Link>
                         
-                        {/* Permissions limitées dans Laravel : créateur ou admin/manager */}
-                        <Link
-                          to={`${base}/test-cases/${testCase.id}/edit`}
-                          className="text-gray-600 hover:text-gray-800 text-sm no-underline"
-                        >
-                          <i className="fas fa-edit mr-1" /> Modifier
-                        </Link>
+                        {(isAdmin || (isManager && testCase.createdBy === user?.id) || (isTesteur && testCase.createdBy === user?.id)) && (
+                          <Link
+                            to={`${base}/test-cases/${testCase.id}/edit`}
+                            className="text-gray-600 hover:text-gray-800 text-sm no-underline"
+                          >
+                            <i className="fas fa-edit mr-1" /> Modifier
+                          </Link>
+                        )}
                       </div>
                     </div>
                   </div>

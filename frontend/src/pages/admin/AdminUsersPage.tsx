@@ -34,7 +34,7 @@ export function AdminUsersPage() {
 
   function loadUsers() {
     setLoading(true)
-    Promise.all([adminApi.users.list(search), adminApi.users.stats()])
+    Promise.all([adminApi.users.list(search ? { search } : undefined), adminApi.users.stats()])
       .then(([list, s]) => {
         setUsers(list)
         setStats(s)

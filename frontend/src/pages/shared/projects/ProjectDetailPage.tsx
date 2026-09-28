@@ -1,18 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { campaignsApi, managerApi, projectsApi, scenariosApi } from '../../../api/services'
+import { campaignsApi, projectsApi, scenariosApi } from '../../../api/services'
 import { LaravelPageShell } from '../../../components/laravel/LaravelPageShell'
 import { ConfirmModal } from '../../../components/ui/ConfirmModal'
 import { useBasePath } from '../../../hooks/useBasePath'
 import { usePermissions } from '../../../hooks/usePermissions'
-import type { Project, TestCampaign, TestScenario, User } from '../../../types/models'
+import type { Project, TestCampaign, TestScenario } from '../../../types/models'
 import { getErrorMessage } from '../../../utils/errors'
 
 export function ProjectDetailPage() {
   const { id } = useParams()
   const base = useBasePath()
   const navigate = useNavigate()
-  const { canManageProjects, canDeleteProjects, isAdmin } = usePermissions()
+  const { canManageProjects, isAdmin } = usePermissions()
   const [project, setProject] = useState<Project | null>(null)
   const [scenarios, setScenarios] = useState<TestScenario[]>([])
   const [campaigns, setCampaigns] = useState<TestCampaign[]>([])
@@ -394,7 +394,7 @@ export function ProjectDetailPage() {
                         <h4 className="text-sm font-medium text-gray-900 truncate m-0">{campaign.name}</h4>
                         <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ml-2 ${
                           campaign.status === 'COMPLETED' ? 'bg-green-100 text-green-800' :
-                          campaign.status === 'RUNNING' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'
+                          campaign.status === 'IN_PROGRESS' ? 'bg-blue-100 text-blue-800' : 'bg-gray-100 text-gray-800'
                         }`}>
                           {campaign.status}
                         </span>
