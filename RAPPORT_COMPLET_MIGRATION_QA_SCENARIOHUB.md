@@ -4,10 +4,6 @@
 
 Ce document liste de facon complete ce qu'il reste a ajouter, corriger ou aligner dans `QA-ScenarioHub-Spring` pour obtenir le meme projet fonctionnel que `QA-ScenarioHub` en Laravel, avec les memes pages, les memes fonctionnalites et le meme comportement metier.
 
-Le but n'est pas seulement d'avoir "des ecrans qui ressemblent", mais bien une equivalence fonctionnelle entre :
-
-- le projet source Laravel : `C:\Users\HP\Desktop\QA-ScenarioHub`
-- le projet cible Spring + React : `C:\Users\HP\Desktop\QA-ScenarioHub-Spring`
 
 ---
 
