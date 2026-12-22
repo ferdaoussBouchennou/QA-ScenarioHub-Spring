@@ -105,4 +105,4 @@ Le proxy Vite redirige `/api` vers le backend en développement.
 
 ## Projet Laravel
 
-Le projet original reste dans `(https://github.com/ferdaoussBouchennou/QA-ScenarioHub)`.
+Le projet original reste dans `https://github.com/ferdaoussBouchennou/QA-ScenarioHub`.
