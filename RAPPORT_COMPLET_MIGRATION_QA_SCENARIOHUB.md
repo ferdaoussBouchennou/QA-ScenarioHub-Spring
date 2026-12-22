@@ -7,26 +7,6 @@ Ce document liste de facon complete ce qu'il reste a ajouter, corriger ou aligne
 
 ---
 
-## Perimetre Audite
-
-L'analyse a porte sur :
-
-- les routes Laravel `routes/web.php` et `routes/auth.php`
-- les controleurs Laravel
-- les vues Blade principales par role
-- les routes React `frontend/src/routes/router.tsx`
-- les pages React dans `frontend/src/pages`
-- les APIs Spring dans `backend/src/main/java/com/qa/scenariohub/controller`
-- les services Spring metier principaux
-
-Les dossiers generes n'ont pas ete pris en compte comme source fonctionnelle :
-
-- `node_modules`
-- `vendor`
-- `dist`
-- `target`
-
----
 
 ## Resume Executif
 
